@@ -1,0 +1,2 @@
+# Copy to docker/cloudflare/cloudflare.ini (chmod 600) and fill in your Cloudflare DNS API token
+dns_cloudflare_api_token = YOUR_CLOUDFLARE_API_TOKEN

@@ -26,6 +26,7 @@ import exStatus from "../../assets/ex_status.json";
 import gachas from "../../assets/gacha.json";
 import mainQuests from "../../assets/main_quest.json";
 import manaNodes from "../../assets/mana_node.json";
+import practiceQuests from "../../assets/practice_quest.json";
 import rareScoreRewards from "../../assets/rare_score_reward.json";
 import scoreRewards from "../../assets/score_reward.json";
 import gachaCampaigns from "../../assets/gacha_campaign.json";
@@ -238,6 +239,8 @@ export function getQuestFromCategorySync(
             return getQuestSync((challengeDungeonEventQuests as RawQuests), questId)
         case QuestCategory.DAILY_EXP_MANA_EVENT:
             return getQuestSync((dailyExpManaEventQuests as RawQuests), questId)
+        case QuestCategory.PRACTICE:
+            return getQuestSync((practiceQuests as RawQuests), questId)
         case QuestCategory.DAILY_WEEK_EVENT:
             return getQuestSync((dailyWeekEventQuests as RawQuests), questId)
         case QuestCategory.TOWER_DUNGEON_EVENT:

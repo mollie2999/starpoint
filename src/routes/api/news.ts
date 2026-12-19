@@ -38,7 +38,7 @@ const routes = async (fastify: FastifyInstance) => {
                 "date": clientSerializeDate(new Date()),
                 "label": 3,
                 "thumbnail": 1,
-                "html": "\r\n<!DOCTYPE html/>\r\n<html lang=\"en\">There is a new Halloween event!</html>\r\n"
+                "html": "<html lang=\"en\"><body>There is a new Halloween event!</body></html>"
             }
         })
     })

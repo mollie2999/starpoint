@@ -15,3 +15,10 @@ build
 .mitmproxy/mitmdump.exe
 .unzip-temp
 .cn-cdn
+
+# Local Docker secrets, certificates, and env
+docker/.env
+docker/cloudflare/
+docker/certs/
+docker/letsencrypt/
+*.log

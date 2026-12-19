@@ -54,6 +54,20 @@ Follow the [modding guide](/docs/modding.md) to learn more about installing & cr
 ## Contribution
 Interested in contributing to Starpoint? Read the [contribution guide](/docs/contributing.md) to learn more!
 
+## Fork Additions (mollie2999/starpoint)
+* **Co-op with COM bot partners** (TCP port `18888`, ported/adapted from [`NekoWeeb19/globalpoint`](https://github.com/NekoWeeb19/globalpoint), GPL-3.0)
+  - Full `multi_battle_quest` room lifecycle (`create_room`, `prepare`, `select_room`, `restore_room`, `summon`, `share_room`, `disband_room`, `start`, `finish`, `abort`, `play_continue`) + TCP battle server.
+  - Names containing `NPC` (optionally with an element like `Fire NPC`) are preferred for bot partner parties; otherwise falls back to your strongest saved parties.
+  - Exposes `COOP_PORT` (default `18888`), optional `COOP_HOST`, and `COOP_SUMMON_SECONDS` (default `10`). Forward TCP `18888` on your router for remote friends.
+* **Comics via WF JukeBox** (`POST /latest/api/index.php/comic/get_list`) — serves all 401 English *Flipper World* episodes (`kind=0`) and 13 *Stella's W.F. 101* episodes (`kind=1`).
+* **Practice Quests** (`QuestCategory.PRACTICE`) — added `assets/practice_quest.json` with all 58 practice quests.
+* **Event Date Picker** — quick event dropdown on the dashboard (`web/public/events.json`) and normalized `datetime-local` parsing in `/api/server/time`.
+* **Docker Compose Setup** — see [docker/README.md](/docker/README.md). Copy `docker/.env.example` to `docker/.env` and `docker/cloudflare.ini.example` to `docker/cloudflare/cloudflare.ini` (`chmod 600`), then run:
+  ```bash
+  docker compose -f docker/docker-compose.yml up -d --build
+  ```
+* **Windows x64 Client** — see [`mollie2999/wf-windows`](https://github.com/mollie2999/wf-windows).
+
 ## Special Thanks
 - Special thanks to [wdfp-extractor](https://github.com/ScripterSugar/wdfp-extractor) for providing the assets and knowledge required to create the ``converter.py`` script.
 - Special thanks to the [wfax tool](https://github.com/blead/wfax) for making modding possible.

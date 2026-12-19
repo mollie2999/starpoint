@@ -29,6 +29,7 @@ import rankingEventApiPlugin from "./routes/api/rankingEvent"
 import missionApiPlugin from "./routes/api/mission"
 import paymentApiPlugin from "./routes/api/payment"
 import newsApiPlugin from "./routes/api/news"
+import comicApiPlugin from "./routes/api/comic"
 import raidEventApiPlugin from "./routes/api/raidEvent"
 import rushEventApiPlugin from "./routes/api/rushEvent"
 // web routes
@@ -38,6 +39,8 @@ import indexWebApiPlugin from "./routes/web_api"
 // misc routes
 import openapiPlugin from "./routes/openapi";
 import infodeskPlugin from "./routes/infodesk";
+import { startCoopServer } from "./coop/tcp";
+import { coopPort } from "./lib/coopRoom";
 
 // gc-openapi-zinny3.kakaogames.com
 // gc-infodesk-zinny3.kakaogames.com
@@ -119,6 +122,7 @@ fastify.register(rankingEventApiPlugin, { prefix: `${apiPrefix}/ranking_event` }
 fastify.register(missionApiPlugin, { prefix: `${apiPrefix}/mission` })
 fastify.register(paymentApiPlugin, { prefix: `${apiPrefix}/payment` })
 fastify.register(newsApiPlugin, { prefix: `${apiPrefix}/news` })
+fastify.register(comicApiPlugin, { prefix: `${apiPrefix}/comic` })
 fastify.register(raidEventApiPlugin, { prefix: `${apiPrefix}/event/raid` })
 fastify.register(rushEventApiPlugin, { prefix: `${apiPrefix}/event/rush` })
 
@@ -162,3 +166,5 @@ fastify.listen({ port: listenPort, host: listenHost }, (err, address) => {
     }
     console.log(`StarPoint is listening on http://${listenHost}:${listenPort}`)
 })
+
+startCoopServer(coopPort())

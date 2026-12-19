@@ -1,0 +1,73 @@
+services:
+  starpoint:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: starpoint-local:latest
+    container_name: starpoint
+    restart: unless-stopped
+    environment:
+      CDN_DIR: .cdn
+      LISTEN_HOST: 0.0.0.0
+      LISTEN_PORT: "8000"
+      COOP_PORT: "18888"
+    ports:
+      - "127.0.0.1:8000:8000"
+      - "18888:18888/tcp"
+    volumes:
+      - ../.database:/app/.database
+      - /home/theo/starpoint-cdn:/app/.cdn:ro
+
+  nginx:
+    image: nginx:alpine
+    container_name: starpoint-nginx
+    restart: unless-stopped
+    depends_on:
+      - starpoint
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs/nginx:/etc/nginx/certs:ro
+      - ./certs/dot:/etc/nginx/dot-certs:ro
+      - ./certs/public:/usr/share/nginx/ca:ro
+
+  coredns:
+    image: coredns/coredns:latest
+    container_name: starpoint-dot
+    restart: unless-stopped
+    env_file:
+      - .env
+    command: ["-conf", "/etc/coredns/Corefile"]
+    ports:
+      - "853:8853/tcp"
+    volumes:
+      - ./coredns/Corefile:/etc/coredns/Corefile:ro
+      - ./certs/dot:/certs:ro
+
+  certbot:
+    image: certbot/dns-cloudflare:latest
+    container_name: starpoint-certbot
+    restart: unless-stopped
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        sync_cert() {
+          if [ -f /etc/letsencrypt/live/dns.worldfp.com/fullchain.pem ]; then
+            cp -L /etc/letsencrypt/live/dns.worldfp.com/fullchain.pem /dot-certs/dot.crt
+            cp -L /etc/letsencrypt/live/dns.worldfp.com/privkey.pem /dot-certs/dot.key
+            chmod 644 /dot-certs/dot.crt /dot-certs/dot.key
+          fi
+        }
+        sync_cert
+        while true; do
+          sleep 12h
+          certbot renew --quiet --dns-cloudflare-propagation-seconds 20
+          sync_cert
+        done
+    volumes:
+      - ./letsencrypt:/etc/letsencrypt
+      - ./cloudflare/cloudflare.ini:/cloudflare.ini:ro
+      - ./certs/dot:/dot-certs

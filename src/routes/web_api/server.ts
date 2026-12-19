@@ -24,12 +24,29 @@ const routes = async (fastify: FastifyInstance) => {
         })
 
         try {
-            // convert string to date
-            const time = new Date(newTime + ".000Z")
+            // Normalize datetime-local values with or without seconds ("YYYY-MM-DDTHH:mm" -> ":00.000Z")
+            let normalized = newTime.trim()
+            if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(normalized)) {
+                normalized += ":00.000Z"
+            } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(normalized)) {
+                normalized += ".000Z"
+            }
+            const time = new Date(normalized)
+            if (isNaN(time.getTime())) {
+                return reply.status(400).send({
+                    "error": "Bad Request",
+                    "message": "Invalid time value."
+                })
+            }
 
             setServerTime(time)
 
-        } catch (error) { }
+        } catch (error) {
+            return reply.status(400).send({
+                "error": "Bad Request",
+                "message": "Invalid time value."
+            })
+        }
 
         return reply.redirect(`/`);
     })

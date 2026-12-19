@@ -81,6 +81,7 @@ export interface ActiveQuest {
     useBossBoostPoint: boolean
     useBoostPoint: boolean
     isAutoStartMode: Boolean
+    coop?: boolean
 }
 
 const continueVmoneyCost = 50;
@@ -89,6 +90,13 @@ const activeQuests: Record<number, ActiveQuest> = {}
 
 export function insertActiveQuest(playerId: number, quest: ActiveQuest) {
     activeQuests[playerId] = quest
+}
+
+export function markActiveQuestCoop(playerId: number): boolean {
+    const quest = activeQuests[playerId]
+    if (quest === undefined) return false
+    quest.coop = true
+    return true
 }
 
 const routes = async (fastify: FastifyInstance) => {

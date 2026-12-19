@@ -1,0 +1,86 @@
+# CoreDNS configuration for Android Private DNS (DNS-over-TLS on TCP 853).
+# Uses split-horizon views:
+#   - lan: returns SERVER_IP (192.168.1.116) for LAN & Waydroid clients
+#   - default (external): returns PUBLIC_IP (82.64.242.65) for friends on the internet
+# Listens on container port 8853 (mapped from host TCP 853) so no root/NET_BIND_SERVICE is needed.
+
+tls://.:8853 {
+    view lan {
+        expr incidr(client_ip(), '192.168.1.0/24') || incidr(client_ip(), '192.168.240.0/24') || incidr(client_ip(), '127.0.0.0/8')
+    }
+    tls /certs/dot.crt /certs/dot.key
+
+    # Return empty NOERROR for IPv6 (AAAA) and HTTPS/SVCB queries on redirected domains
+    # so clients never fall back to real/dead Kakao IPv6 addresses.
+    # fallthrough is required so non-matching domains still reach forward!
+    template IN AAAA {
+        match "^(na\.wdfp\.kakaogames\.com|patch\.wdfp\.kakaogames\.com|openapi-zinny3\.game\.kakao\.com|openapi-zinny3\.game\.kakaogames\.com|gc-openapi-zinny3\.kakaogames\.com|gc-infodesk-zinny3\.kakaogames\.com|starpoint\.internal|dns\.worldfp\.com)\.$"
+        rcode NOERROR
+        fallthrough
+    }
+    template IN HTTPS {
+        match "^(na\.wdfp\.kakaogames\.com|patch\.wdfp\.kakaogames\.com|openapi-zinny3\.game\.kakao\.com|openapi-zinny3\.game\.kakaogames\.com|gc-openapi-zinny3\.kakaogames\.com|gc-infodesk-zinny3\.kakaogames\.com|starpoint\.internal|dns\.worldfp\.com)\.$"
+        rcode NOERROR
+        fallthrough
+    }
+    template IN SVCB {
+        match "^(na\.wdfp\.kakaogames\.com|patch\.wdfp\.kakaogames\.com|openapi-zinny3\.game\.kakao\.com|openapi-zinny3\.game\.kakaogames\.com|gc-openapi-zinny3\.kakaogames\.com|gc-infodesk-zinny3\.kakaogames\.com|starpoint\.internal|dns\.worldfp\.com)\.$"
+        rcode NOERROR
+        fallthrough
+    }
+
+    hosts {
+        {$SERVER_IP} na.wdfp.kakaogames.com
+        {$SERVER_IP} patch.wdfp.kakaogames.com
+        {$SERVER_IP} openapi-zinny3.game.kakao.com
+        {$SERVER_IP} openapi-zinny3.game.kakaogames.com
+        {$SERVER_IP} gc-openapi-zinny3.kakaogames.com
+        {$SERVER_IP} gc-infodesk-zinny3.kakaogames.com
+        {$SERVER_IP} starpoint.internal
+        {$SERVER_IP} {$DOT_HOSTNAME}
+        ttl 60
+        fallthrough
+    }
+
+    forward . {$UPSTREAM_DNS_1} {$UPSTREAM_DNS_2}
+    cache 30
+    log
+    errors
+}
+
+tls://.:8853 {
+    tls /certs/dot.crt /certs/dot.key
+
+    template IN AAAA {
+        match "^(na\.wdfp\.kakaogames\.com|patch\.wdfp\.kakaogames\.com|openapi-zinny3\.game\.kakao\.com|openapi-zinny3\.game\.kakaogames\.com|gc-openapi-zinny3\.kakaogames\.com|gc-infodesk-zinny3\.kakaogames\.com|dns\.worldfp\.com)\.$"
+        rcode NOERROR
+        fallthrough
+    }
+    template IN HTTPS {
+        match "^(na\.wdfp\.kakaogames\.com|patch\.wdfp\.kakaogames\.com|openapi-zinny3\.game\.kakao\.com|openapi-zinny3\.game\.kakaogames\.com|gc-openapi-zinny3\.kakaogames\.com|gc-infodesk-zinny3\.kakaogames\.com|dns\.worldfp\.com)\.$"
+        rcode NOERROR
+        fallthrough
+    }
+    template IN SVCB {
+        match "^(na\.wdfp\.kakaogames\.com|patch\.wdfp\.kakaogames\.com|openapi-zinny3\.game\.kakao\.com|openapi-zinny3\.game\.kakaogames\.com|gc-openapi-zinny3\.kakaogames\.com|gc-infodesk-zinny3\.kakaogames\.com|dns\.worldfp\.com)\.$"
+        rcode NOERROR
+        fallthrough
+    }
+
+    hosts {
+        {$PUBLIC_IP} na.wdfp.kakaogames.com
+        {$PUBLIC_IP} patch.wdfp.kakaogames.com
+        {$PUBLIC_IP} openapi-zinny3.game.kakao.com
+        {$PUBLIC_IP} openapi-zinny3.game.kakaogames.com
+        {$PUBLIC_IP} gc-openapi-zinny3.kakaogames.com
+        {$PUBLIC_IP} gc-infodesk-zinny3.kakaogames.com
+        {$PUBLIC_IP} {$DOT_HOSTNAME}
+        ttl 60
+        fallthrough
+    }
+
+    forward . {$UPSTREAM_DNS_1} {$UPSTREAM_DNS_2}
+    cache 30
+    log
+    errors
+}
