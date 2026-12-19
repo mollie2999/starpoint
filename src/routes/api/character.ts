@@ -4,6 +4,7 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { getAccountPlayers, getPlayerCharacterManaNodesSync, getPlayerCharacterSync, getPlayerCharactersManaNodesSync, getPlayerItemSync, getPlayerSync, getSession, givePlayerItemSync, hasPlayerUnlockedCharacterManaNodeSync, insertPlayerCharacterManaNodesSync, updatePlayerCharacterBondTokenSync, updatePlayerCharacterSync, updatePlayerItemSync, updatePlayerSync } from "../../data/wdfpData";
 import { generateDataHeaders } from "../../utils";
 import { getCharacterDataSync, getCharacterManaNodeSync, getCharacterManaNodesSync } from "../../lib/assets";
+import { givePlayerCharacterSync } from "../../lib/character";
 import { clientSerializeDate } from "../../data/utils";
 
 interface OverLimitBody {
@@ -564,6 +565,51 @@ const routes = async (fastify: FastifyInstance) => {
                 "mail_arrived": false
             }
         })
+    })
+
+    fastify.post("/add_character_from_town", async (request: FastifyRequest, reply: FastifyReply) => {
+        const body = request.body as { viewer_id: number; character_id: number };
+        const viewerId = body?.viewer_id;
+        const characterId = body?.character_id;
+        if (!viewerId || isNaN(viewerId) || !characterId || isNaN(characterId)) return reply.status(400).send({
+            "error": "Bad Request",
+            "message": "Invalid request body."
+        });
+
+        const viewerIdSession = await getSession(viewerId.toString());
+        if (!viewerIdSession) return reply.status(400).send({
+            "error": "Bad Request",
+            "message": "Invalid viewer id."
+        });
+
+        const playerIds = await getAccountPlayers(viewerIdSession.accountId);
+        const playerId = playerIds[0];
+        if (isNaN(playerId)) return reply.status(500).send({
+            "error": "Internal Server Error",
+            "message": "No players bound to account."
+        });
+
+        const giveResult = givePlayerCharacterSync(playerId, characterId);
+        if (giveResult === null) return reply.status(400).send({
+            "error": "Bad Request",
+            "message": "Could not give player character."
+        });
+
+        reply.header("content-type", "application/x-msgpack");
+        return reply.status(200).send({
+            "data_headers": generateDataHeaders({
+                viewer_id: viewerId
+            }),
+            "data": {
+                "character_list": [
+                    giveResult.character
+                ],
+                "item_list": giveResult.item !== undefined ? {
+                    [giveResult.item.id]: giveResult.item.count
+                } : [],
+                "mail_arrived": false
+            }
+        });
     })
 }
 

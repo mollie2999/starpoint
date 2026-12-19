@@ -14,6 +14,7 @@ interface PostBody {
 const routes = async (fastify: FastifyInstance) => {
     fastify.post("/post", (request: FastifyRequest, reply: FastifyReply) => {
         const body = request.body as PostBody
+        console.log(`[REPRODUCE] viewer=${body?.viewer_id} time=${body?.create_time} info=${String(body?.info ?? "").slice(0, 1200)}`)
 
         reply.header("content-type", "application/x-msgpack")
         reply.status(200).send({

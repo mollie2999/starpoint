@@ -4574,3 +4574,86 @@ export function dailyResetPlayerSync(
 
     return dailyResetPlayerDataSync(playerData)
 }
+
+export interface PlayerProfileSettings {
+    show_owned_character_count: boolean;
+    show_opened_mana_board_second_count: boolean;
+    show_owned_degree_count: boolean;
+}
+
+const DEFAULT_PROFILE_SETTINGS: PlayerProfileSettings = {
+    show_owned_character_count: true,
+    show_opened_mana_board_second_count: true,
+    show_owned_degree_count: true,
+};
+
+function ensureProfileSettingsTable() {
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS players_profile_settings (
+            player_id INTEGER PRIMARY KEY,
+            show_owned_character_count INTEGER NOT NULL DEFAULT 1,
+            show_opened_mana_board_second_count INTEGER NOT NULL DEFAULT 1,
+            show_owned_degree_count INTEGER NOT NULL DEFAULT 1,
+            FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE CASCADE
+        )
+    `);
+}
+
+export function getPlayerProfileSettingsSync(playerId: number): PlayerProfileSettings {
+    ensureProfileSettingsTable();
+    const row = db.prepare(`
+        SELECT show_owned_character_count, show_opened_mana_board_second_count, show_owned_degree_count
+        FROM players_profile_settings
+        WHERE player_id = ?
+    `).get(playerId) as {
+        show_owned_character_count: number;
+        show_opened_mana_board_second_count: number;
+        show_owned_degree_count: number;
+    } | undefined;
+
+    if (!row) return { ...DEFAULT_PROFILE_SETTINGS };
+    return {
+        show_owned_character_count: deserializeBoolean(row.show_owned_character_count),
+        show_opened_mana_board_second_count: deserializeBoolean(row.show_opened_mana_board_second_count),
+        show_owned_degree_count: deserializeBoolean(row.show_owned_degree_count),
+    };
+}
+
+export function updatePlayerProfileSettingsSync(
+    playerId: number,
+    settings: Partial<PlayerProfileSettings>
+): PlayerProfileSettings {
+    ensureProfileSettingsTable();
+    const current = getPlayerProfileSettingsSync(playerId);
+    const next: PlayerProfileSettings = {
+        show_owned_character_count: typeof settings.show_owned_character_count === "boolean"
+            ? settings.show_owned_character_count
+            : current.show_owned_character_count,
+        show_opened_mana_board_second_count: typeof settings.show_opened_mana_board_second_count === "boolean"
+            ? settings.show_opened_mana_board_second_count
+            : current.show_opened_mana_board_second_count,
+        show_owned_degree_count: typeof settings.show_owned_degree_count === "boolean"
+            ? settings.show_owned_degree_count
+            : current.show_owned_degree_count,
+    };
+
+    db.prepare(`
+        INSERT INTO players_profile_settings (
+            player_id,
+            show_owned_character_count,
+            show_opened_mana_board_second_count,
+            show_owned_degree_count
+        ) VALUES (?, ?, ?, ?)
+        ON CONFLICT(player_id) DO UPDATE SET
+            show_owned_character_count = excluded.show_owned_character_count,
+            show_opened_mana_board_second_count = excluded.show_opened_mana_board_second_count,
+            show_owned_degree_count = excluded.show_owned_degree_count
+    `).run(
+        playerId,
+        serializeBoolean(next.show_owned_character_count),
+        serializeBoolean(next.show_opened_mana_board_second_count),
+        serializeBoolean(next.show_owned_degree_count)
+    );
+
+    return next;
+}

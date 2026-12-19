@@ -33,7 +33,7 @@ interface RankEntry {
 
 const ranks = playerRankData as RankEntry[];
 
-function getRankByPt(rankPoint: number): RankEntry {
+export function getRankByPt(rankPoint: number): RankEntry {
     let best = ranks[0];
     for (const entry of ranks) {
         if (entry.total_rp <= rankPoint) best = entry;

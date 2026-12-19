@@ -30,6 +30,8 @@ import missionApiPlugin from "./routes/api/mission"
 import paymentApiPlugin from "./routes/api/payment"
 import newsApiPlugin from "./routes/api/news"
 import comicApiPlugin from "./routes/api/comic"
+import profileApiPlugin from "./routes/api/profile"
+import followApiPlugin from "./routes/api/follow"
 import raidEventApiPlugin from "./routes/api/raidEvent"
 import rushEventApiPlugin from "./routes/api/rushEvent"
 // web routes
@@ -49,6 +51,15 @@ import { coopPort } from "./lib/coopRoom";
 // initialize server
 const fastify = Fastify({
     logger: false
+})
+
+// log 4xx/5xx API responses to diagnose client H400/H404/H500 errors
+fastify.addHook('onResponse', (request, reply, done) => {
+    if (reply.statusCode >= 400 && request.url.startsWith('/latest/api/')) {
+        const rawBody = JSON.stringify(request.body ?? null)
+        console.log(`[H${reply.statusCode}] ${request.method} ${request.url} body=${rawBody.length > 1000 ? rawBody.slice(0, 1000) + "...(truncated)" : rawBody}`)
+    }
+    done()
 })
 
 // serializers
@@ -123,6 +134,8 @@ fastify.register(missionApiPlugin, { prefix: `${apiPrefix}/mission` })
 fastify.register(paymentApiPlugin, { prefix: `${apiPrefix}/payment` })
 fastify.register(newsApiPlugin, { prefix: `${apiPrefix}/news` })
 fastify.register(comicApiPlugin, { prefix: `${apiPrefix}/comic` })
+fastify.register(profileApiPlugin, { prefix: `${apiPrefix}/profile` })
+fastify.register(followApiPlugin, { prefix: `${apiPrefix}/follow` })
 fastify.register(raidEventApiPlugin, { prefix: `${apiPrefix}/event/raid` })
 fastify.register(rushEventApiPlugin, { prefix: `${apiPrefix}/event/rush` })
 
