@@ -1,7 +1,8 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { getAccountPlayers, getPlayerSync, getSession, playerOwnsCharacterSync, playerOwnsEquipmentSync, updatePlayerPartySync, updatePlayerSync } from "../../data/wdfpData";
+import { getAccountPlayers, getPlayerSync, getSession, incrementPlayerActiveMissionCounterSync, playerOwnsCharacterSync, playerOwnsEquipmentSync, updatePlayerPartySync, updatePlayerSync } from "../../data/wdfpData";
 import { generateDataHeaders } from "../../utils";
 import { PartyCategory } from "../../data/types";
+import { reconcileActiveMissionsSync } from "../../lib/activeMission";
 
 interface PartyInfoListItem {
     party_edited: boolean
@@ -461,16 +462,27 @@ const routes = async (fastify: FastifyInstance) => {
             return isOwned ? equipmentId : null
         }
 
+        let equippedArmament = false
+        let setUnison = false
+        let setAbilitySoul = false
+
         for (const updateInfo of body.party_info_list) {
+            const ownedUnison = updateInfo.unison_character_ids.map(mapOwnedCharacters)
+            const ownedEquipment = updateInfo.equipment_ids.map(mapOwnedEquipment)
+            const abilitySouls = updateInfo.ability_soul_ids
+            if (ownedEquipment.some(id => id !== null)) equippedArmament = true
+            if (ownedUnison.some(id => id !== null)) setUnison = true
+            if (abilitySouls.some(id => id !== null)) setAbilitySoul = true
+
             updatePlayerPartySync(
                 playerId,
                 updateInfo.party_id,
                 {
                     name: updateInfo.party_name,
-                    unisonCharacterIds: updateInfo.unison_character_ids.map(mapOwnedCharacters),
+                    unisonCharacterIds: ownedUnison,
                     characterIds: updateInfo.character_ids.map(mapOwnedCharacters),
-                    equipmentIds: updateInfo.equipment_ids.map(mapOwnedEquipment), // TODO: Implement stack checking, to see if more equipment is being equipped than is owned.
-                    abilitySoulIds: updateInfo.ability_soul_ids,
+                    equipmentIds: ownedEquipment, // TODO: Implement stack checking, to see if more equipment is being equipped than is owned.
+                    abilitySoulIds: abilitySouls,
                     options: { allowOtherPlayersToHealMe: updateInfo.options.allow_other_players_to_heal_me },
                     edited: updateInfo.party_edited,
                     category: updateInfo.party_category
@@ -478,12 +490,18 @@ const routes = async (fastify: FastifyInstance) => {
             )
         }
 
+        if (equippedArmament) incrementPlayerActiveMissionCounterSync(playerId, "party_equip", 1)
+        if (setUnison) incrementPlayerActiveMissionCounterSync(playerId, "party_unison", 1)
+        if (setAbilitySoul) incrementPlayerActiveMissionCounterSync(playerId, "party_soul", 1)
+        const activeMissionUpdates = reconcileActiveMissionsSync(playerId)
+
         reply.header("content-type", "application/x-msgpack")
         return reply.status(200).send({
             "data_headers": generateDataHeaders({
                 viewer_id: viewerId
             }),
             "data": {
+                "active_mission_list": activeMissionUpdates,
                 "mail_arrived": false
             }
         })

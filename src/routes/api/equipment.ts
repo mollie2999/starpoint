@@ -1,10 +1,11 @@
 // Handles the insertion of mana into characters.
 
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { deletePlayerEquipmentSync, getAccountPlayers, getPlayerEquipmentSync, getPlayerItemSync, getPlayerSync, getSession, givePlayerItemSync, playerOwnsEquipmentSync, updatePlayerEquipmentSync, updatePlayerItemSync, updatePlayerPartyGroupSync } from "../../data/wdfpData";
+import { deletePlayerEquipmentSync, getAccountPlayers, getPlayerEquipmentSync, getPlayerItemSync, getPlayerSync, getSession, givePlayerItemSync, incrementPlayerActiveMissionCounterSync, playerOwnsEquipmentSync, updatePlayerEquipmentSync, updatePlayerItemSync, updatePlayerPartyGroupSync } from "../../data/wdfpData";
 import { generateDataHeaders } from "../../utils";
 import { clientSerializeEquipment } from "../../lib/equipment";
 import { UserEquipment } from "../../data/types";
+import { reconcileActiveMissionsSync } from "../../lib/activeMission";
 
 interface SetProtectionBody {
     protection: boolean
@@ -290,6 +291,9 @@ const routes = async (fastify: FastifyInstance) => {
         // give ability cores
         returnItemList[equipmentId] = givePlayerItemSync(playerId, equipmentId, upgradeCount)
 
+        incrementPlayerActiveMissionCounterSync(playerId, "equip_upgrade", upgradeCount)
+        const activeMissionUpdates = reconcileActiveMissionsSync(playerId)
+
         reply.header("content-type", "application/x-msgpack")
         return reply.status(200).send({
             "data_headers": generateDataHeaders({
@@ -300,6 +304,7 @@ const routes = async (fastify: FastifyInstance) => {
                     clientSerializeEquipment(equipmentId, equipment)
                 ],
                 "item_list": returnItemList,
+                "active_mission_list": activeMissionUpdates,
                 "mail_arrived": false
             }
         })

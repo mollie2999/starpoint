@@ -2,6 +2,7 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { getAccountPlayers, getPlayerSingleQuestProgressSync, getPlayerSync, getSession, insertPlayerQuestProgressSync, updatePlayerQuestProgressSync } from "../../data/wdfpData";
 import { getQuestFromCategorySync } from "../../lib/assets";
 import { givePlayerRewardSync } from "../../lib/quest";
+import { reconcileActiveMissionsSync } from "../../lib/activeMission";
 import { generateDataHeaders } from "../../utils";
 import { QuestCategory } from "../../lib/types";
 
@@ -70,6 +71,7 @@ const routes = async (fastify: FastifyInstance) => {
                 })
             }
         }
+        const activeMissionUpdates = reconcileActiveMissionsSync(playerId)
         reply.header("content-type", "application/x-msgpack")
         return reply.status(200).send({
             "data_headers": generateDataHeaders({
@@ -83,8 +85,13 @@ const routes = async (fastify: FastifyInstance) => {
                 "character_list": rewardResult?.character_list || [],
                 "joined_character_id_list": rewardResult?.joined_character_id_list || [],
                 "equipment_list": rewardResult?.equipment_list || [],
-                "items": rewardResult?.items || {}
-            } : [],
+                "items": rewardResult?.items || {},
+                "active_mission_list": activeMissionUpdates,
+                "mail_arrived": false
+            } : (activeMissionUpdates.length > 0 ? {
+                "active_mission_list": activeMissionUpdates,
+                "mail_arrived": false
+            } : []),
             
         })
     })

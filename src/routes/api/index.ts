@@ -2,6 +2,7 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { SessionType } from "../../data/types";
 import { getClientSerializedData, serializePlayerData } from "../../data/utils";
 import { collectPlayerDataPooledExpSync, collectPlayerPooledExpSync, dailyResetPlayerDataSync, getAccountPlayers, getPlayerActiveMissionsSync, getPlayerBoxGachasSync, getPlayerCharactersManaNodesSync, getPlayerCharactersSync, getPlayerClearedRegularMissionListSync, getPlayerDailyChallengePointListSync, getPlayerDrawnQuestsSync, getPlayerEquipmentListSync, getPlayerGachaInfoListSync, getPlayerItemsSync, getPlayerMultiSpecialExchangeCampaignsSync, getPlayerOptionsSync, getPlayerPartyGroupListSync, getPlayerPeriodicRewardPointsSync, getPlayerQuestProgressSync, getPlayerStartDashExchangeCampaignsSync, getPlayerSync, getPlayerTriggeredTutorialsSync, getSession, updatePlayerSync } from "../../data/wdfpData";
+import { reconcileActiveMissionsSync } from "../../lib/activeMission";
 import { generateDataHeaders } from "../../utils";
 
 interface LoadBody {
@@ -56,6 +57,9 @@ const routes = async (fastify: FastifyInstance) => {
 
         // collect the player's pooled exp
         collectPlayerDataPooledExpSync(player)
+
+        // reconcile step-up / active missions against current player progress
+        reconcileActiveMissionsSync(playerId)
 
         const clientData = getClientSerializedData(playerId, { viewerId: viewerId })
         if (clientData === null) return reply.status(500).send({

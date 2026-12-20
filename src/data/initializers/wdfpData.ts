@@ -269,6 +269,14 @@ export default function init(
         FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
     )`).run()
 
+    database.prepare(`CREATE TABLE IF NOT EXISTS players_active_mission_counters (
+        key TEXT NOT NULL,
+        value INTEGER NOT NULL,
+        player_id INTEGER NOT NULL,
+        PRIMARY KEY (key, player_id),
+        FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
+    )`).run()
+
     database.prepare(`CREATE TABLE IF NOT EXISTS players_box_gacha (
         id INTEGER NOT NULL,
         box_id INTEGER NOT NULL,

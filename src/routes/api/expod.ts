@@ -1,11 +1,12 @@
 // Handles the insertion of mana into characters.
 
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { getAccountPlayers, getPlayerCharacterSync, getPlayerSync, getSession, givePlayerItemSync, updatePlayerSync } from "../../data/wdfpData";
+import { getAccountPlayers, getPlayerCharacterSync, getPlayerSync, getSession, givePlayerItemSync, incrementPlayerActiveMissionCounterSync, updatePlayerSync } from "../../data/wdfpData";
 import { givePlayerCharactersExpSync } from "../../lib/character";
 import { generateDataHeaders, getServerTime } from "../../utils";
 import { getCharacterDataSync } from "../../lib/assets";
 import { clientSerializeDate } from "../../data/utils";
+import { reconcileActiveMissionsSync } from "../../lib/activeMission";
 
 interface InjectExpBody {
     character_id: number,
@@ -187,6 +188,9 @@ const routes = async (fastify: FastifyInstance) => {
         // add exp to the character
         const rewardResult = givePlayerCharactersExpSync(playerId, [characterId], addExp, false)
 
+        incrementPlayerActiveMissionCounterSync(playerId, "inject_exp", 1)
+        const activeMissionUpdates = reconcileActiveMissionsSync(playerId)
+
         reply.header("content-type", "application/x-msgpack")
         return reply.status(200).send({
             "data_headers": generateDataHeaders({
@@ -199,6 +203,8 @@ const routes = async (fastify: FastifyInstance) => {
                     "exp_pool": rewardResult.exp_pool,
                     "exp_pooled_time": getServerTime(player.expPooledTime)
                 },
+                "active_mission_list": activeMissionUpdates,
+                "mail_arrived": false
             }
         })
     })

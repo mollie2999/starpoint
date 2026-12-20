@@ -2,11 +2,12 @@
 
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { deserializeClientDate } from "../../data/utils";
-import { getAccountPlayers, getPlayerItemSync, getPlayerSync, getSession, updatePlayerItemSync, updatePlayerSync } from "../../data/wdfpData";
+import { getAccountPlayers, getPlayerItemSync, getPlayerSync, getSession, incrementPlayerActiveMissionCounterSync, updatePlayerItemSync, updatePlayerSync } from "../../data/wdfpData";
 import { getBossCoinShopItemsSync, getEventShopItemsSync, getGenericShopItemsSync, getShopItemSync } from "../../lib/assets";
 import { CharacterReward, CharacterShopItemReward, CurrencyReward, CurrencyShopItemReward, EquipmentItemReward, EquipmentItemShopItemReward, Reward, RewardType, ShopItemRewardType, ShopItems, ShopItemUserCostType, ShopType } from "../../lib/types";
 import { generateDataHeaders, getServerDate, getServerTime } from "../../utils";
 import { givePlayerRewardsSync } from "../../lib/quest";
+import { reconcileActiveMissionsSync } from "../../lib/activeMission";
 
 interface GetSalesListBody {
     equipment_enhancement_shop_category_ids: number[],
@@ -187,6 +188,13 @@ const routes = async (fastify: FastifyInstance) => {
         // give rewards
         const rewardResult = givePlayerRewardsSync(playerId, rewards)
 
+        if (shopType === ShopType.TREASURE) {
+            incrementPlayerActiveMissionCounterSync(playerId, "treasure_shop_buy", purchaseAmount)
+        } else if (shopType === ShopType.BOSS_COIN && shopItemData.rewards.some(r => r.type === ShopItemRewardType.EQUIPMENT)) {
+            incrementPlayerActiveMissionCounterSync(playerId, "boss_coin_equip_buy", purchaseAmount)
+        }
+        const activeMissionUpdates = reconcileActiveMissionsSync(playerId)
+
         reply.header("content-type", "application/x-msgpack")
         return reply.status(200).send({
             "data_headers": generateDataHeaders({
@@ -206,6 +214,7 @@ const routes = async (fastify: FastifyInstance) => {
                     ...itemList,
                     ...(rewardResult?.items ?? {})
                 },
+                "active_mission_list": activeMissionUpdates,
                 "mail_arrived": false
             }
         })

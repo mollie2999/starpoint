@@ -1,0 +1,641 @@
+{
+  "11010": {
+    "id": 11010,
+    "phase": 1,
+    "key": "step_up_1_character_episode",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 5,
+        "id": 101
+      }
+    ]
+  },
+  "11020": {
+    "id": 11020,
+    "phase": 1,
+    "key": "step_up_1_equip_equipment",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 150,
+        "id": 100000
+      }
+    ]
+  },
+  "11030": {
+    "id": 11030,
+    "phase": 1,
+    "key": "step_up_1_equip_upgrade",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 150,
+        "id": 100000
+      }
+    ]
+  },
+  "11040": {
+    "id": 11040,
+    "phase": 1,
+    "key": "step_up_1_unison_character_set",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 5,
+        "count": 500
+      }
+    ]
+  },
+  "11050": {
+    "id": 11050,
+    "phase": 1,
+    "key": "step_up_1_main_1_clear",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 1,
+        "id": 999005
+      }
+    ]
+  },
+  "11060": {
+    "id": 11060,
+    "phase": 1,
+    "key": "step_up_1_any_daily_element",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 10,
+        "id": 1
+      },
+      {
+        "type": 0,
+        "count": 10,
+        "id": 5
+      },
+      {
+        "type": 0,
+        "count": 10,
+        "id": 9
+      }
+    ]
+  },
+  "11070": {
+    "id": 11070,
+    "phase": 1,
+    "key": "step_up_1_mana_board",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 4,
+        "count": 2000
+      }
+    ]
+  },
+  "11080": {
+    "id": 11080,
+    "phase": 1,
+    "key": "step_up_1_daily_exp_mana",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 10,
+        "id": 13
+      },
+      {
+        "type": 0,
+        "count": 10,
+        "id": 46
+      },
+      {
+        "type": 0,
+        "count": 10,
+        "id": 42
+      }
+    ]
+  },
+  "11090": {
+    "id": 11090,
+    "phase": 1,
+    "key": "step_up_1_inject_exp",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 5,
+        "count": 1000
+      }
+    ]
+  },
+  "11100": {
+    "id": 11100,
+    "phase": 1,
+    "key": "step_up_1_main_2_clear",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 1,
+        "id": 999003
+      }
+    ]
+  },
+  "11110": {
+    "id": 11110,
+    "phase": 1,
+    "key": "step_up_1_all_clear",
+    "target": 10,
+    "rewards": [
+      {
+        "type": 3,
+        "count": 300
+      }
+    ]
+  },
+  "12010": {
+    "id": 12010,
+    "phase": 2,
+    "key": "step_up_2_treasure_shop",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 4,
+        "count": 5000
+      }
+    ]
+  },
+  "12020": {
+    "id": 12020,
+    "phase": 2,
+    "key": "step_up_2_main_3_clear",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 1,
+        "id": 999005
+      }
+    ]
+  },
+  "12030": {
+    "id": 12030,
+    "phase": 2,
+    "key": "step_up_2_character_level",
+    "target": 40,
+    "rewards": [
+      {
+        "type": 5,
+        "count": 3000
+      }
+    ]
+  },
+  "12040": {
+    "id": 12040,
+    "phase": 2,
+    "key": "step_up_2_character_evolve",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 10,
+        "id": 2
+      },
+      {
+        "type": 0,
+        "count": 10,
+        "id": 6
+      },
+      {
+        "type": 0,
+        "count": 10,
+        "id": 10
+      }
+    ]
+  },
+  "12050": {
+    "id": 12050,
+    "phase": 2,
+    "key": "step_up_2_main_4_clear",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 1,
+        "id": 999003
+      }
+    ]
+  },
+  "12060": {
+    "id": 12060,
+    "phase": 2,
+    "key": "step_up_2_daily_exp_mana_50",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 2,
+        "id": 102
+      }
+    ]
+  },
+  "12070": {
+    "id": 12070,
+    "phase": 2,
+    "key": "step_up_2_ex_1_clear",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 10,
+        "id": 14
+      },
+      {
+        "type": 0,
+        "count": 10,
+        "id": 47
+      },
+      {
+        "type": 0,
+        "count": 10,
+        "id": 43
+      }
+    ]
+  },
+  "12080": {
+    "id": 12080,
+    "phase": 2,
+    "key": "step_up_2_boss_battle",
+    "target": 3,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 100,
+        "id": 49000
+      }
+    ]
+  },
+  "12090": {
+    "id": 12090,
+    "phase": 2,
+    "key": "step_up_2_boss_battle_middle",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 50,
+        "id": 49001
+      }
+    ]
+  },
+  "12100": {
+    "id": 12100,
+    "phase": 2,
+    "key": "step_up_2_yuragi_hokai",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 1,
+        "id": 99
+      }
+    ]
+  },
+  "12110": {
+    "id": 12110,
+    "phase": 2,
+    "key": "step_up_2_all_clear",
+    "target": 10,
+    "rewards": [
+      {
+        "type": 3,
+        "count": 300
+      }
+    ]
+  },
+  "13010": {
+    "id": 13010,
+    "phase": 3,
+    "key": "step_up_3_main_5_clear",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 1,
+        "id": 999003
+      }
+    ]
+  },
+  "13020": {
+    "id": 13020,
+    "phase": 3,
+    "key": "step_up_3_character_evolve",
+    "target": 6,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 1,
+        "id": 10002
+      }
+    ]
+  },
+  "13030": {
+    "id": 13030,
+    "phase": 3,
+    "key": "step_up_3_main_6_clear",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 1,
+        "id": 999005
+      }
+    ]
+  },
+  "13040": {
+    "id": 13040,
+    "phase": 3,
+    "key": "step_up_3_character_over_limit",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 5,
+        "count": 5000
+      }
+    ]
+  },
+  "13050": {
+    "id": 13050,
+    "phase": 3,
+    "key": "step_up_3_daily_exp_mana_60",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 3,
+        "id": 102
+      }
+    ]
+  },
+  "13060": {
+    "id": 13060,
+    "phase": 3,
+    "key": "step_up_3_yuragi_hokai_50",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 2,
+        "id": 99
+      }
+    ]
+  },
+  "13070": {
+    "id": 13070,
+    "phase": 3,
+    "key": "step_up_3_yuragi_yugen",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 4,
+        "count": 10000
+      }
+    ]
+  },
+  "13080": {
+    "id": 13080,
+    "phase": 3,
+    "key": "step_up_3_boss_battle_upper",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 100,
+        "id": 49001
+      }
+    ]
+  },
+  "13090": {
+    "id": 13090,
+    "phase": 3,
+    "key": "step_up_3_main_1_6_complete",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 5,
+        "id": 3
+      },
+      {
+        "type": 0,
+        "count": 5,
+        "id": 7
+      },
+      {
+        "type": 0,
+        "count": 5,
+        "id": 11
+      }
+    ]
+  },
+  "13100": {
+    "id": 13100,
+    "phase": 3,
+    "key": "step_up_3_boss_coin_exchange_equip",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 5,
+        "id": 15
+      },
+      {
+        "type": 0,
+        "count": 5,
+        "id": 48
+      },
+      {
+        "type": 0,
+        "count": 5,
+        "id": 44
+      }
+    ]
+  },
+  "13110": {
+    "id": 13110,
+    "phase": 3,
+    "key": "step_up_3_all_clear",
+    "target": 10,
+    "rewards": [
+      {
+        "type": 3,
+        "count": 300
+      }
+    ]
+  },
+  "14010": {
+    "id": 14010,
+    "phase": 4,
+    "key": "step_up_4_try_practice",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 5,
+        "count": 8000
+      }
+    ]
+  },
+  "14020": {
+    "id": 14020,
+    "phase": 4,
+    "key": "step_up_4_main_7_clear",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 1,
+        "id": 999003
+      }
+    ]
+  },
+  "14030": {
+    "id": 14030,
+    "phase": 4,
+    "key": "step_up_4_main_1_6_ex_complete",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 2,
+        "id": 999005
+      }
+    ]
+  },
+  "14040": {
+    "id": 14040,
+    "phase": 4,
+    "key": "step_up_4_boss_battle_upper_plus",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 100,
+        "id": 49002
+      }
+    ]
+  },
+  "14050": {
+    "id": 14050,
+    "phase": 4,
+    "key": "step_up_4_equipment_upgrade_to_5",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 5,
+        "id": 4
+      },
+      {
+        "type": 0,
+        "count": 5,
+        "id": 8
+      },
+      {
+        "type": 0,
+        "count": 5,
+        "id": 12
+      }
+    ]
+  },
+  "14060": {
+    "id": 14060,
+    "phase": 4,
+    "key": "step_up_4_use_ability_soul",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 5,
+        "id": 16
+      },
+      {
+        "type": 0,
+        "count": 5,
+        "id": 49
+      },
+      {
+        "type": 0,
+        "count": 5,
+        "id": 45
+      }
+    ]
+  },
+  "14070": {
+    "id": 14070,
+    "phase": 4,
+    "key": "step_up_4_obtain_bond_token",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 4,
+        "count": 15000
+      }
+    ]
+  },
+  "14080": {
+    "id": 14080,
+    "phase": 4,
+    "key": "step_up_4_join_katana_ghost",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 3,
+        "id": 11003
+      }
+    ]
+  },
+  "14090": {
+    "id": 14090,
+    "phase": 4,
+    "key": "step_up_4_yuragi_hokai_60",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 3,
+        "id": 99
+      }
+    ]
+  },
+  "14100": {
+    "id": 14100,
+    "phase": 4,
+    "key": "step_up_4_yuragi_hokai_70",
+    "target": 1,
+    "rewards": [
+      {
+        "type": 0,
+        "count": 4,
+        "id": 102
+      }
+    ]
+  },
+  "14110": {
+    "id": 14110,
+    "phase": 4,
+    "key": "step_up_4_all_clear",
+    "target": 10,
+    "rewards": [
+      {
+        "type": 3,
+        "count": 600
+      }
+    ]
+  }
+}

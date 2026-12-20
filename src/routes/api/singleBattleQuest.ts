@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { deletePlayerRushEventPlayedPartyListSync, getAccountPlayers, getPlayerRushEventPlayedPartiesSync, getPlayerRushEventSync, getPlayerSingleQuestProgressSync, getPlayerSync, getSession, insertPlayerQuestProgressSync, insertPlayerRushEventClearedFolderSync, insertPlayerRushEventPlayedPartySync, updatePlayerQuestProgressSync, updatePlayerRushEventSync, updatePlayerSync } from "../../data/wdfpData";
+import { deletePlayerRushEventPlayedPartyListSync, getAccountPlayers, getPlayerRushEventPlayedPartiesSync, getPlayerRushEventSync, getPlayerSingleQuestProgressSync, getPlayerSync, getSession, incrementPlayerActiveMissionCounterSync, insertPlayerQuestProgressSync, insertPlayerRushEventClearedFolderSync, insertPlayerRushEventPlayedPartySync, updatePlayerQuestProgressSync, updatePlayerRushEventSync, updatePlayerSync } from "../../data/wdfpData";
 import { getQuestFromCategorySync, getRushEventFolderClearRewards } from "../../lib/assets";
 import { getCharactersEvolutionImgLevels, givePlayerCharactersExpSync } from "../../lib/character";
 import { givePlayerRewardsSync, givePlayerRewardSync, givePlayerScoreRewardsSync } from "../../lib/quest";
@@ -8,6 +8,7 @@ import { generateDataHeaders, getServerTime } from "../../utils";
 import { rushEventFolderMaxRounds } from "./rushEvent";
 import { RushEventBattleType, UserRushEventPlayedParty } from "../../data/types";
 import { getSerializedPlayerRushEventPlayedPartiesSync } from "../../lib/rush";
+import { reconcileActiveMissionsSync } from "../../lib/activeMission";
 
 interface StartBody {
     quest_id: number
@@ -324,6 +325,11 @@ const routes = async (fastify: FastifyInstance) => {
             }
         }
 
+        if (questAccomplished && questCategory === QuestCategory.BOSS_BATTLE) {
+            incrementPlayerActiveMissionCounterSync(playerId, "boss_battle_clear", 1)
+        }
+        const activeMissionUpdates = reconcileActiveMissionsSync(playerId)
+
         reply.header("content-type", "application/x-msgpack")
         return reply.status(200).send({
             "data_headers": dataHeaders,
@@ -375,7 +381,9 @@ const routes = async (fastify: FastifyInstance) => {
                     ...scoreRewardsResult.items,
                     ...(rushEventRewardsResult?.items ?? {})
                 },
-                "rush_event": rushEventData
+                "rush_event": rushEventData,
+                "active_mission_list": activeMissionUpdates,
+                "mail_arrived": false
             }
         })
     })

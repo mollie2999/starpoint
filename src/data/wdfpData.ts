@@ -2426,6 +2426,134 @@ function insertPlayerActiveMissionsSync(
     })()
 }
 
+export function upsertPlayerActiveMissionSync(
+    playerId: number,
+    missionId: number | string,
+    progress: number
+) {
+    db.prepare(`
+    INSERT INTO players_active_missions (id, progress, player_id)
+    VALUES (?, ?, ?)
+    ON CONFLICT (id, player_id) DO UPDATE SET
+        progress = MAX(progress, excluded.progress)
+    `).run(Number(missionId), progress, playerId)
+}
+
+export function upsertPlayerActiveMissionStageSync(
+    playerId: number,
+    missionId: number | string,
+    stageId: number | string,
+    received: boolean
+) {
+    db.prepare(`
+    INSERT INTO players_active_missions_stages (id, status, player_id, mission_id)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT (id, mission_id, player_id) DO UPDATE SET
+        status = MAX(status, excluded.status)
+    `).run(Number(stageId), serializeBoolean(received), playerId, Number(missionId))
+}
+
+export function getPlayerActiveMissionCountersSync(
+    playerId: number
+): Record<string, number> {
+    const rows = db.prepare(`
+    SELECT key, value
+    FROM players_active_mission_counters
+    WHERE player_id = ?
+    `).all(playerId) as { key: string, value: number }[]
+
+    const out: Record<string, number> = {}
+    for (const row of rows) {
+        out[row.key] = row.value
+    }
+    return out
+}
+
+export function incrementPlayerActiveMissionCounterSync(
+    playerId: number,
+    key: string,
+    delta: number = 1
+): number {
+    if (delta <= 0) {
+        return getPlayerActiveMissionCountersSync(playerId)[key] ?? 0
+    }
+    db.prepare(`
+    INSERT INTO players_active_mission_counters (key, value, player_id)
+    VALUES (?, ?, ?)
+    ON CONFLICT (key, player_id) DO UPDATE SET
+        value = value + excluded.value
+    `).run(key, delta, playerId)
+
+    const row = db.prepare(`
+    SELECT value FROM players_active_mission_counters WHERE key = ? AND player_id = ?
+    `).get(key, playerId) as { value: number } | undefined
+    return row?.value ?? delta
+}
+
+export function getPlayerActiveMissionFactsSync(playerId: number) {
+    const questRows = db.prepare(`
+    SELECT section, quest_id, finished, clear_rank
+    FROM players_quest_progress
+    WHERE player_id = ? AND finished = 1
+    `).all(playerId) as { section: number, quest_id: number, finished: number, clear_rank: number | null }[]
+
+    const characterRows = db.prepare(`
+    SELECT id, exp, evolution_level, over_limit_step
+    FROM players_characters
+    WHERE player_id = ?
+    `).all(playerId) as { id: number, exp: number, evolution_level: number, over_limit_step: number }[]
+
+    const manaNodeCountRow = db.prepare(`
+    SELECT COUNT(*) AS count
+    FROM players_characters_mana_nodes
+    WHERE player_id = ?
+    `).get(playerId) as { count: number }
+
+    const bondTokenCountRow = db.prepare(`
+    SELECT COUNT(*) AS count
+    FROM players_characters_bond_tokens
+    WHERE player_id = ? AND status = 2
+    `).get(playerId) as { count: number }
+
+    const equipmentRows = db.prepare(`
+    SELECT id, level
+    FROM players_equipment
+    WHERE player_id = ?
+    `).all(playerId) as { id: number, level: number }[]
+
+    const partyRows = db.prepare(`
+    SELECT unison_character_1, unison_character_2, unison_character_3,
+           equipment_1, equipment_2, equipment_3,
+           ability_soul_1, ability_soul_2, ability_soul_3
+    FROM players_parties
+    WHERE player_id = ?
+    `).all(playerId) as {
+        unison_character_1: number | null,
+        unison_character_2: number | null,
+        unison_character_3: number | null,
+        equipment_1: number | null,
+        equipment_2: number | null,
+        equipment_3: number | null,
+        ability_soul_1: number | null,
+        ability_soul_2: number | null,
+        ability_soul_3: number | null,
+    }[]
+
+    return {
+        questRows,
+        characterRows,
+        manaNodeCount: manaNodeCountRow?.count ?? 0,
+        bondTokenCount: bondTokenCountRow?.count ?? 0,
+        equipmentRows,
+        partyRows,
+        counters: getPlayerActiveMissionCountersSync(playerId)
+    }
+}
+
+export function runWdfpDataTransaction<T>(fn: () => T): T {
+    return db.transaction(fn)()
+}
+
 /**
  * Converts a RawPlayerBoxGacha object into a PlayerBoxGacha object.
  * 

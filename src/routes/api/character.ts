@@ -6,6 +6,7 @@ import { generateDataHeaders } from "../../utils";
 import { getCharacterDataSync, getCharacterManaNodeSync, getCharacterManaNodesSync } from "../../lib/assets";
 import { givePlayerCharacterSync } from "../../lib/character";
 import { clientSerializeDate } from "../../data/utils";
+import { reconcileActiveMissionsSync } from "../../lib/activeMission";
 
 interface OverLimitBody {
     viewer_id: number
@@ -156,6 +157,8 @@ const routes = async (fastify: FastifyInstance) => {
             })
         }
 
+        const activeMissionUpdates = reconcileActiveMissionsSync(playerId)
+
         reply.header("content-type", "application/x-msgpack")
         return reply.status(200).send({
             "data_headers": generateDataHeaders({
@@ -174,6 +177,7 @@ const routes = async (fastify: FastifyInstance) => {
                         "join_time": clientSerializeDate(characterData.joinTime)
                     }
                 ],
+                "active_mission_list": activeMissionUpdates,
                 "mail_arrived": false
             }
         }) 
@@ -411,6 +415,8 @@ const routes = async (fastify: FastifyInstance) => {
         // insert new mana nodes
         insertPlayerCharacterManaNodesSync(playerId, characterId, toUnlockNodeIds)
 
+        const activeMissionUpdates = reconcileActiveMissionsSync(playerId)
+
         reply.header("content-type", "application/x-msgpack")
         return reply.status(200).send({
             "data_headers": generateDataHeaders({
@@ -436,6 +442,7 @@ const routes = async (fastify: FastifyInstance) => {
                 "user_character_mana_node_list": {
                     [String(characterId)]: userCharacterManaNodeListItem
                 },
+                "active_mission_list": activeMissionUpdates,
                 "mail_arrived": false
             }
         }) 
@@ -545,6 +552,8 @@ const routes = async (fastify: FastifyInstance) => {
             })
         }
 
+        const activeMissionUpdates = reconcileActiveMissionsSync(playerId)
+
         reply.header("content-type", "application/x-msgpack")
         return reply.status(200).send({
             "data_headers": generateDataHeaders({
@@ -562,6 +571,7 @@ const routes = async (fastify: FastifyInstance) => {
                     }
                 ],
                 "item_list": item_list,
+                "active_mission_list": activeMissionUpdates,
                 "mail_arrived": false
             }
         })

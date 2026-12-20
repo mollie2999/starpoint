@@ -34,6 +34,9 @@ import profileApiPlugin from "./routes/api/profile"
 import followApiPlugin from "./routes/api/follow"
 import raidEventApiPlugin from "./routes/api/raidEvent"
 import rushEventApiPlugin from "./routes/api/rushEvent"
+import howToGetApiPlugin from "./routes/api/howToGet"
+import carnivalEventApiPlugin from "./routes/api/carnivalEvent"
+import activeMissionApiPlugin from "./routes/api/activeMission"
 // web routes
 import indexWebPlugin from "./routes/web"
 // web api routes
@@ -138,6 +141,9 @@ fastify.register(profileApiPlugin, { prefix: `${apiPrefix}/profile` })
 fastify.register(followApiPlugin, { prefix: `${apiPrefix}/follow` })
 fastify.register(raidEventApiPlugin, { prefix: `${apiPrefix}/event/raid` })
 fastify.register(rushEventApiPlugin, { prefix: `${apiPrefix}/event/rush` })
+fastify.register(howToGetApiPlugin, { prefix: `${apiPrefix}/how_to_get` })
+fastify.register(carnivalEventApiPlugin, { prefix: `${apiPrefix}/carnival_event` })
+fastify.register(activeMissionApiPlugin, { prefix: `${apiPrefix}/active_mission` })
 
 // openapi
 fastify.register(openapiPlugin, { prefix: "/openapi/service" })

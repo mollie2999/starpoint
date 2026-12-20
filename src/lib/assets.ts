@@ -38,7 +38,7 @@ import generalShopItems from "../../assets/general_shop.json";
 import starGrainShopItems from "../../assets/star_grain_shop.json";
 import treasureShopItems from "../../assets/treasure_shop.json";
 import rushEventQuestFolders from "../../assets/rush_event_quest_folder.json"
-import { AssetCharacter, BattleQuest, BossCoinShopItems, BoxGacha, ClearRewards, EventItemShopIdMapItem, EventShopItems, ExAbilities, ExBoostItem, ExBoostItems, ExStatus, Gacha, Gachas, ManaNode, ManaNodes, QuestCategory, RareScoreReward, RareScoreRewardGroups, RawAssetCharacters, RawBoxGachas, RawBoxRewards, RawQuests, Reward, RushEventFolders, ScoreReward, ScoreRewardGroups, ShopItem, ShopItems, ShopType, StoryQuest } from "./types";
+import { AssetCharacter, BattleQuest, BossCoinShopItems, BoxGacha, BoxGachaRewardType, ClearRewards, EventItemShopIdMapItem, EventShopItems, ExAbilities, ExBoostItem, ExBoostItems, ExStatus, Gacha, Gachas, ManaNode, ManaNodes, QuestCategory, RareScoreReward, RareScoreRewardGroups, RawAssetCharacters, RawBoxGachas, RawBoxRewards, RawQuests, Reward, RushEventFolders, ScoreReward, ScoreRewardGroups, ShopItem, ShopItemRewardType, ShopItems, ShopType, StoryQuest } from "./types";
 
 /**
  * Gets a clear reward from its ID.
@@ -484,6 +484,73 @@ export function getShopItemSync(
         default:
             return null
     }
+}
+
+export interface HowToGetShopMatch {
+    shopType: ShopType
+    shopItemId: number
+    item: ShopItem
+}
+
+export function findHowToGetSync(
+    targetRewardType: "item" | "equipment",
+    targetId: number
+): { shops: HowToGetShopMatch[], boxGachaIds: number[] } {
+    const shopRewardType = targetRewardType === "item" ? ShopItemRewardType.ITEM : ShopItemRewardType.EQUIPMENT
+    const boxRewardType = targetRewardType === "item" ? BoxGachaRewardType.ITEM : BoxGachaRewardType.EQUIPMENT
+
+    const shops: HowToGetShopMatch[] = []
+
+    const checkBucket = (shopType: ShopType, bucket: ShopItems | undefined) => {
+        if (!bucket) return
+        for (const [shopItemId, item] of Object.entries(bucket)) {
+            if (!item?.rewards) continue
+            const matches = item.rewards.some(r =>
+                r.type === shopRewardType && "id" in r && Number(r.id) === targetId
+            )
+            if (matches) {
+                shops.push({
+                    shopType,
+                    shopItemId: Number(shopItemId),
+                    item
+                })
+            }
+        }
+    }
+
+    checkBucket(ShopType.TREASURE, treasureShopItems as ShopItems)
+    checkBucket(ShopType.GENERAL, generalShopItems as ShopItems)
+    checkBucket(ShopType.STAR_GRAIN, starGrainShopItems as ShopItems)
+
+    for (const bucket of Object.values(bossCoinShopItems as BossCoinShopItems)) {
+        checkBucket(ShopType.BOSS_COIN, bucket)
+    }
+
+    for (const typeSection of Object.values(eventItemShopItems as EventShopItems)) {
+        if (!typeSection) continue
+        for (const bucket of Object.values(typeSection)) {
+            checkBucket(ShopType.EVENT_ITEM, bucket)
+        }
+    }
+
+    const boxGachaIds: number[] = []
+    for (const [boxGachaId, boxes] of Object.entries(boxReward as RawBoxRewards)) {
+        let found = false
+        for (const boxEntries of Object.values(boxes)) {
+            for (const entry of Object.values(boxEntries)) {
+                if (entry.type === boxRewardType && "id" in entry && Number(entry.id) === targetId) {
+                    found = true
+                    break
+                }
+            }
+            if (found) break
+        }
+        if (found) {
+            boxGachaIds.push(Number(boxGachaId))
+        }
+    }
+
+    return { shops, boxGachaIds }
 }
 
 /**
